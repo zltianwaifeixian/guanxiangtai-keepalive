@@ -1,0 +1,21 @@
+name: Keep Site Alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping target URL
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://liuyao-23766.app.workbuddy.host/?sharecode=QZYMNY43ES")
+          echo "HTTP status: $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "::warning ::Got $CODE, retrying after 30s"
+            sleep 30
+            CODE2=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://liuyao-23766.app.workbuddy.host/?sharecode=QZYMNY43ES")
+            echo "Retry status: $CODE2"
+          fi
